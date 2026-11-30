@@ -9,44 +9,46 @@ export const getParentPath = (path: string): string => {
 }
 
 /**
+ * How long a moved note must be quiet (no further `metadataCache` `changed`
+ * event) before it is tagged. Obsidian rewrites a moved note's relative links
+ * shortly after the move, using positions its cache recorded *before* any
+ * tags went in; writing tags first shifts the frontmatter and those rewrites
+ * then land at stale offsets, overwriting the closing `---` and splicing
+ * links into each other. Waiting out the rewrite avoids the race.
+ */
+export const MOVE_SETTLE_MS = 1000
+
+/**
  * Tags a note per its folder's rule the moment it's added there — either by
  * being newly created, or by being moved/dragged in from elsewhere.
- *
- * All paths funnel through one `pending` set of file paths awaiting a
- * resolved `CachedMetadata`, and one `tryApply` that resolves a pending path
- * as soon as a cache is available for it — the different events below only
- * differ in when they add a path to `pending` and when they re-check it.
  *
  * - `create` (gated behind `onLayoutReady`, so it never fires for files
  *   already in the vault at load time — see "Startup event ordering" in
  *   `spec/design.md`) marks a new markdown file pending; `metadataCache`'s
- *   `changed` event is what resolves it, once Obsidian has actually indexed
- *   the file's content.
- * - `rename` marks a markdown file pending when it moved into a different
- *   folder (a plain in-place rename is ignored, so a note predating its
- *   folder's rule is never retroactively tagged). A move is a `rename` event
- *   with a changed path, not a `create` — Obsidian never fires `create` for
- *   it — so it needs its own listener; unlike `create`, `rename` never fires
- *   for the vault's pre-existing files during initial load, so no
- *   `onLayoutReady` gate is needed here.
- *
- *   The obvious assumption — a moved file already existed, so its cache
- *   should already be resolved and readable synchronously via `getFileCache`
- *   right in the `rename` handler — does not hold in practice: manual testing
- *   showed `getFileCache` returning `null` immediately after a move, in both
- *   directions. `metadataCache`'s `changed` event is documented to never fire
- *   for a rename ("not called when a file is renamed, for performance
- *   reasons"), so it can't be the fallback here the way it is for `create`.
- *   Instead, a still-pending path is retried on `metadataCache`'s `resolve`
- *   event (fires per file, "sometimes after a file has been indexed" — not
- *   guaranteed, but free when it happens) and, as a guaranteed backstop, on
- *   `resolved` (fires globally "each time files get modified after the
- *   initial load" — unconditional, per its own doc comment), which re-checks
- *   every path still in `pending`.
+ *   `changed` event resolves it once Obsidian has indexed the file's content.
+ *   `resolve`/`resolved` are a backstop for any path still pending.
+ * - `rename` handles a markdown file that moved into a different folder (a
+ *   plain in-place rename is ignored, so a note predating its folder's rule is
+ *   never retroactively tagged). Obsidian never fires `create` for a move, and
+ *   `changed` is documented to never fire for a rename itself. A moved note is
+ *   deliberately NOT tagged right away: it goes into `settling` and is tagged
+ *   only after `MOVE_SETTLE_MS` of quiet, the timer restarting on every
+ *   `changed` event for the path (Obsidian's own link rewrite produces one).
+ *   `resolve`/`resolved` ignore settling paths because they can fire before
+ *   the link rewrite has finished. `processFrontMatter` reads the file fresh,
+ *   so once the write comes after the rewrite nothing else is needed.
  */
 export function registerAutoTagListener(plugin: FolderAutotagPlugin): void {
     const pending = new Set<string>()
-    plugin.register(() => pending.clear())
+    /** Moved notes awaiting a quiet period, keyed by current path. */
+    const settling = new Map<string, number>()
+    plugin.register(() => {
+        pending.clear()
+        for (const handle of settling.values()) {
+            window.clearTimeout(handle)
+        }
+        settling.clear()
+    })
 
     /** Applies tags if `file`'s cache is resolved, and un-marks it pending either way. */
     const tryApply = (file: TFile): void => {
@@ -64,6 +66,34 @@ export function registerAutoTagListener(plugin: FolderAutotagPlugin): void {
         )
     }
 
+    /** (Re)starts the quiet-period timer for a moved note at `path`. */
+    const scheduleSettledApply = (path: string): void => {
+        const existing = settling.get(path)
+        if (existing !== undefined) {
+            window.clearTimeout(existing)
+        }
+        const handle = window.setTimeout(() => {
+            settling.delete(path)
+            // Re-resolve by path: the note may have been moved again or deleted meanwhile.
+            const file = plugin.app.vault.getFileByPath(path)
+            if (file === null) {
+                return
+            }
+            const cache = plugin.app.metadataCache.getFileCache(file)
+            if (cache === null) {
+                return
+            }
+            void applyFolderTags(
+                plugin.app,
+                file,
+                cache,
+                plugin.settings.folderTagRules,
+                plugin.settings.folderIgnoreFolderNotes
+            )
+        }, MOVE_SETTLE_MS)
+        settling.set(path, handle)
+    }
+
     plugin.app.workspace.onLayoutReady(() => {
         plugin.registerEvent(
             plugin.app.vault.on('create', (file) => {
@@ -74,7 +104,9 @@ export function registerAutoTagListener(plugin: FolderAutotagPlugin): void {
         )
         plugin.registerEvent(
             plugin.app.metadataCache.on('changed', (file) => {
-                if (pending.has(file.path)) {
+                if (settling.has(file.path)) {
+                    scheduleSettledApply(file.path)
+                } else if (pending.has(file.path)) {
                     tryApply(file)
                 }
             })
@@ -86,17 +118,22 @@ export function registerAutoTagListener(plugin: FolderAutotagPlugin): void {
             if (!(file instanceof TFile) || file.extension !== 'md') {
                 return
             }
-            if (getParentPath(oldPath) === getParentPath(file.path)) {
+            // A note moved again before settling: drop the timer under its old path.
+            const stale = settling.get(oldPath)
+            if (stale !== undefined) {
+                window.clearTimeout(stale)
+                settling.delete(oldPath)
+            }
+            if (getParentPath(oldPath) === getParentPath(file.path) && stale === undefined) {
                 return // renamed in place, not moved between folders
             }
-            pending.add(file.path)
-            tryApply(file)
+            scheduleSettledApply(file.path)
         })
     )
 
     plugin.registerEvent(
         plugin.app.metadataCache.on('resolve', (file) => {
-            if (pending.has(file.path)) {
+            if (pending.has(file.path) && !settling.has(file.path)) {
                 tryApply(file)
             }
         })
@@ -105,7 +142,7 @@ export function registerAutoTagListener(plugin: FolderAutotagPlugin): void {
         plugin.app.metadataCache.on('resolved', () => {
             for (const path of pending) {
                 const file = plugin.app.vault.getFileByPath(path)
-                if (file !== null) {
+                if (file !== null && !settling.has(path)) {
                     tryApply(file)
                 }
             }

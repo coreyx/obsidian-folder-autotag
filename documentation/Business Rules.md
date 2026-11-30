@@ -55,4 +55,7 @@ When a new business rule is mentioned:
   folder auto-tag modal, defaults to disabled (false), follows the folder across renames, is removed
   on folder deletion or rule removal, and is respected during both active tagging (creation/move)
   and retroactive tagging on save.
-
+- **Moved notes are tagged only after they settle.** A note moved into a configured folder is
+  tagged only after about 1 s with no further `metadataCache` `changed` event for it (the timer
+  restarts on each one), never immediately on `rename`. Obsidian rewrites a moved note's links
+  using pre-move cache offsets; tagging first shifts the frontmatter and corrupts the note.

@@ -40,16 +40,17 @@ flowchart LR
   reaches notes that predate it, not just ones added afterward (see `spec/design.md`'s
   "Retroactive apply on save"). Takes a `RetagHost` (`AutoTagHost` + `metadataCache.getFileCache`),
   same structural-interface reasoning as `AutoTagHost`.
-- `commands/register-auto-tag-listener.ts` — one shared `pending: Set<string>` of file paths, fed
-  by `vault.on('create')` (gated behind `workspace.onLayoutReady()` so it never fires for the
-  vault's pre-existing files) and `vault.on('rename')` (only when the parent folder actually
-  changed, via `getParentPath` — a plain in-place rename is ignored), and resolved by whichever of
-  `metadataCache`'s `changed`, `resolve`, or `resolved` fires first with that path's
-  `CachedMetadata` actually available. A moved file's cache is **not** reliably readable
-  synchronously at `rename` time (confirmed via live-vault testing, despite it having existed
-  before the move) — `changed` is documented to never fire for a rename, so `resolve`/`resolved`
-  are what make the rename path actually resolve; see `spec/design.md`'s "Moving a note into a
-  configured folder" for the full story, including the wrong first assumption it corrects.
+- `commands/register-auto-tag-listener.ts` — two paths. **Create:** `vault.on('create')` (gated
+  behind `workspace.onLayoutReady()`) adds the path to `pending: Set<string>`; `metadataCache`'s
+  `changed` (or the `resolve`/`resolved` backstop) resolves it. **Move:** `vault.on('rename')`
+  (only when the parent folder changed, via `getParentPath` — a plain in-place rename is ignored)
+  starts a per-path `settling` timer of `MOVE_SETTLE_MS` (1000 ms); every `changed` event for the
+  path restarts it, and the tags are written only once it fires. Writing sooner races Obsidian's
+  own link rewrite of the moved note, which uses cache offsets recorded before the tags went in and
+  so overwrites the frontmatter's closing `---`. `resolve`/`resolved` skip settling paths, and
+  unload clears every timer. See `spec/defer-move-tagging/implementation_plan.md`. (A moved file's
+  cache is also not reliably readable synchronously at `rename` time, and `changed` never fires for
+  the rename itself — see `spec/design.md`'s "Moving a note into a configured folder".)
 - `commands/register-folder-context-menu.ts` — adds a **Set Auto-Tag** item to a folder's
   `file-menu`, opening `FolderTagModal`.
 - `ui/folder-tag-modal.ts` — a `Modal` that shows/edits a folder's tag list as a comma/newline
