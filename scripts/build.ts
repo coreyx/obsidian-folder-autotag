@@ -113,11 +113,15 @@ async function copyAssets(): Promise<void> {
     console.log('Copying assets...')
     const glob = new Glob('**/*')
 
-    for await (const file of glob.scan({ cwd: ASSETS_SRC, onlyFiles: true })) {
-        const src = join(ASSETS_SRC, file)
-        const dest = join(DIST, file)
-        await Bun.write(dest, Bun.file(src))
-        console.log(`  ✓ ${file}`)
+    // A plugin with no static assets has no `src/assets` (git cannot track an
+    // empty directory), and Bun's glob scan throws ENOENT on a missing cwd.
+    if (existsSync(ASSETS_SRC)) {
+        for await (const file of glob.scan({ cwd: ASSETS_SRC, onlyFiles: true })) {
+            const src = join(ASSETS_SRC, file)
+            const dest = join(DIST, file)
+            await Bun.write(dest, Bun.file(src))
+            console.log(`  ✓ ${file}`)
+        }
     }
 
     // Also copy manifest.json and versions.json to dist
