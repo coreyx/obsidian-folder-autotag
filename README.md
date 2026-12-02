@@ -41,7 +41,8 @@ This plugin isn't yet available in Obsidian's community plugin catalog.
 3. Any note already in that folder or its subfolders is tagged immediately; every note added
    afterward is tagged automatically.
 
-See the [user guide](./docs/usage.md) for more detail.
+See the [documentation site](https://coreyx.github.io/obsidian-folder-autotag/) for more detail,
+or the [usage guide](https://coreyx.github.io/obsidian-folder-autotag/usage) directly.
 
 ## Development
 
