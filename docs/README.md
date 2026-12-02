@@ -4,46 +4,45 @@ nav_order: 1
 permalink: /
 ---
 
-# Plugin Name
+# Folder Autotag
 
-TODO: Add a brief description of what your plugin does.
+Automatically tag notes based on the folder they're in. Configure a folder once, and every note
+added to it — created there, moved in, or already sitting there when you save the rule — gets
+tagged for you.
 
 ## Key Features
 
-TODO: List 3-5 key features of your plugin.
-
-- Feature 1
-- Feature 2
-- Feature 3
+- **Per-folder tag rules** — right-click any folder → **Set Auto-Tag** → enter one or more tags.
+- **Applies automatically** — a note created in (or moved into) a configured folder is tagged as
+  it arrives. A moved note is tagged about a second after the move.
+- **Subfolders inherit rules** — a folder's tags apply to every note in its subfolders too, combined
+  with a subfolder's own rule if it has one.
+- **Ignore folder notes** — optionally skip notes named after their folder (e.g. `Games.md` in
+  `Games/`).
+- **Retroactive on save** — saving a rule tags the notes already in that folder.
+- **Never destructive** — only adds tags, never removes or duplicates one.
 
 ## Quick Start
 
-TODO: Add quick start instructions.
+1. Install the plugin and enable **Folder Autotag** under **Settings → Community plugins**.
+2. Right-click a folder in the file explorer and select **Set Auto-Tag**.
+3. Enter one or more tags and select **Save**.
 
-1. Install the plugin
-2. Configure settings
-3. Start using
+See [Usage](usage) for the details.
 
 ## About
 
-Created by [Your Name](https://your-website.com).
-
-TODO: Update author information and support links.
-
-<!-- support-cta -->
+Created by [coreyx](https://github.com/coreyx). Source and issues:
+[obsidian-folder-autotag](https://github.com/coreyx/obsidian-folder-autotag).
 
 ## News & support
 
-To stay up to date about this plugin, Obsidian in general, Personal Knowledge Management and note-taking:
+To stay up to date about this plugin, or what I'm currently up to:
 
-- Subscribe to [my newsletter](https://dsebastien.net/newsletter)
-- Subscribe to [my YouTube channel](https://youtube.com/@dsebastien)
-- Join the [Knowii community](https://www.store.dsebastien.net/product/knowii-community/) and learn to organize your notes and put your knowledge to work, together with fellow knowledge workers
+- Subscribe to [my newsletter](https://coreystruzan.com/#subscribe-title)
+- Subscribe to [my YouTube channel](https://youtube.com/@coreystruzan)
 
 If this plugin is useful to you, here are the best ways to support my work ❤️:
 
-- [Join the Knowii community](https://www.store.dsebastien.net/product/knowii-community/)
-- [Become a GitHub Sponsor](https://github.com/sponsors/dsebastien)
-- [Buy me a coffee](https://www.buymeacoffee.com/dsebastien)
-- [Subscribe to my YouTube channel](https://youtube.com/@dsebastien)
-- [Check out my products](https://store.dsebastien.net)
+- [Become a GitHub Sponsor](https://github.com/sponsors/coreyx)
+- [Buy me a coffee](https://www.buymeacoffee.com/coreystruzan)

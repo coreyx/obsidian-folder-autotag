@@ -59,11 +59,10 @@ MIT License - see [LICENSE](./LICENSE) for details.
 
 To stay up to date about this plugin, or what I'm currently up to:
 
-- Subscribe to [my newsletter](https://coreystruzan.com/newsletter)
+- Subscribe to [my newsletter](https://coreystruzan.com/#subscribe-title)
 - Subscribe to [my YouTube channel](https://youtube.com/@coreystruzan)
 
 If this plugin is useful to you, here are the best ways to support my work ❤️:
 
 - [Become a GitHub Sponsor](https://github.com/sponsors/coreyx)
 - [Buy me a coffee](https://www.buymeacoffee.com/coreystruzan)
-- [Subscribe to my YouTube channel](https://youtube.com/@coreystruzan)
