@@ -61,7 +61,7 @@ None at this time.
 - [x] **TASK-11:** Record the bug, root cause, decision (settle timer, fixed 1 s), files changed, verification results, and the open item that the drag test needs a live vault.
 
 #### [MODIFY] `CHANGELOG.md`
-- [ ] **TASK-12:** Add a fix entry only if the file uses an Unreleased section. Release tooling regenerates it from commits, so otherwise leave it alone.
+- [x] **TASK-12:** Add a fix entry only if the file uses an Unreleased section. Release tooling regenerates it from commits, so otherwise leave it alone.
 
 ## Verification Plan
 

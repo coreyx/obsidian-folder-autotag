@@ -30,7 +30,8 @@ Once a folder has a rule:
 
 - **New notes** created in that folder are tagged the moment they're created.
 - **Notes moved or dragged in** from elsewhere are tagged too — it doesn't matter how a note ends
-  up in the folder.
+  up in the folder. A moved note is tagged about a second after the move, once Obsidian has finished
+  updating its links.
 - **Folder notes can be excluded.** If **Ignore folder notes** is enabled, notes directly in that
   folder whose file name matches the folder name will skip that folder's configured automatic tags,
   while all other notes in the folder receive them.

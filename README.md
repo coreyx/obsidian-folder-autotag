@@ -7,8 +7,8 @@ tagged for you.
 ## Features
 
 - **Per-folder tag rules** — right-click any folder → **Set Auto-Tag** → enter one or more tags.
-- **Applies automatically** — a note created in (or moved into) a configured folder gets tagged the
-  moment it arrives, no manual tagging required.
+- **Applies automatically** — a note created in (or moved into) a configured folder gets tagged as
+  it arrives (a moved note about a second after the move), no manual tagging required.
 - **Subfolders inherit rules** — a folder's tags apply to every note in its subfolders too, at any
   depth, combined with a subfolder's own rule if it has one.
 - **Ignore folder notes** — optionally exclude notes matching the folder name (e.g. `Games.md` in
