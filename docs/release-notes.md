@@ -1,5 +1,11 @@
 # Release Notes
 
+## 0.1.1 (2026-12-02)
+
+### Bug Fixes
+
+- **build:** run release script through bash so it works on Windows
+
 ## 0.1.0 (2026-12-01)
 
 ### Features

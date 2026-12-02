@@ -1,6 +1,6 @@
 {
     "name": "obsidian-folder-autotag",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Automatically tag notes added to folders in Obsidian",
     "author": {
         "name": "Corey Struzan",
